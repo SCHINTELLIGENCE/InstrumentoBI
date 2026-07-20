@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu experiencia de pago con Bi Credit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#00338D;          /* azul sólido Bi — dominante */
+  --azul-900:#002566;
+  --azul-100:#E8EEF7;
+  --aqua:#00A9E0;          /* aqua digital */
+  --aqua-050:#F0FAFE;
+  --amarillo:#FFC72C;      /* gama amarillo */
+  --tinta:#1A1A1A;
+  --gris:#6B7280;
+  --gris-200:#E3E7EC;
+  --gris-050:#F7F9FB;
+  --blanco:#FFFFFF;
+  --error:#C1272D;
+  --ok:#00875A;
+  --sans:'Nunito Sans','Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  color:var(--tinta);
+  background:var(--blanco);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar{
+  background:var(--azul);
+  padding:14px 0;
+}
+.topbar .inner{max-width:840px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:baseline;gap:2px;font-weight:800;font-size:26px;color:var(--blanco);letter-spacing:-.5px;line-height:1}
+.logo .dot{width:9px;height:9px;background:var(--amarillo);border-radius:2px 2px 2px 0;display:inline-block;margin-left:1px;position:relative;top:-11px}
+.topbar .sep{width:1px;height:20px;background:rgba(255,255,255,.28)}
+.topbar .unit{font-size:13px;color:rgba(255,255,255,.86);font-weight:600;letter-spacing:.2px}
+
+/* ---------- Encabezado ---------- */
+header.hero{border-bottom:1px solid var(--gris-200);background:var(--blanco)}
+.hero .inner{max-width:840px;margin:0 auto;padding:38px 24px 30px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--aqua);margin-bottom:10px}
+h1{font-size:30px;font-weight:700;color:var(--azul);letter-spacing:-.4px;line-height:1.25;margin-bottom:12px}
+.lead{font-size:16px;color:var(--gris);max-width:640px}
+.meta{margin-top:18px;display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--gris)}
+.meta b{color:var(--tinta);font-weight:600}
+
+/* ---------- Progreso ---------- */
+.progress-wrap{position:sticky;top:0;z-index:50;background:var(--blanco);border-bottom:1px solid var(--gris-200)}
+.progress-inner{max-width:840px;margin:0 auto;padding:11px 24px}
+.progress-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--gris);margin-bottom:7px}
+.progress-top .step{color:var(--azul)}
+.track{height:4px;background:var(--gris-200);border-radius:2px;overflow:hidden}
+.fill{height:100%;width:20%;background:var(--aqua);transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+/* ---------- Contenedor ---------- */
+main{max-width:840px;margin:0 auto;padding:34px 24px 80px}
+.page{display:none}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.section-head{margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid var(--gris-200)}
+.section-head h2{font-size:21px;font-weight:700;color:var(--azul);margin-bottom:5px;letter-spacing:-.2px}
+.section-head p{font-size:14.5px;color:var(--gris)}
+
+/* ---------- Pregunta ---------- */
+.q{margin-bottom:30px}
+.q-label{display:block;font-size:16.5px;font-weight:600;color:var(--tinta);margin-bottom:14px;line-height:1.45}
+.q-num{color:var(--aqua);font-weight:700;margin-right:7px}
+.req{color:var(--error);margin-left:3px}
+.q-help{font-size:13.5px;color:var(--gris);margin-top:-8px;margin-bottom:12px}
+
+/* opciones */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border:1px solid var(--gris-200);border-radius:8px;
+  cursor:pointer;transition:border-color .15s,background .15s;
+  font-size:15.5px;background:var(--blanco);
+}
+.opt:hover{border-color:var(--aqua);background:var(--aqua-050)}
+.opt.on{border-color:var(--azul);background:var(--azul-100);font-weight:600}
+.opt input{accent-color:var(--azul);width:17px;height:17px;flex-shrink:0;cursor:pointer;margin:0}
+.opt.disabled{opacity:.45;cursor:not-allowed}
+
+/* grid horizontal para opciones cortas */
+.opts.row{flex-direction:row;flex-wrap:wrap}
+.opts.row .opt{flex:1;min-width:150px;justify-content:center;text-align:center}
+
+/* ---------- Tabla Likert ---------- */
+.likert{border:1px solid var(--gris-200);border-radius:8px;overflow:hidden}
+.likert table{width:100%;border-collapse:collapse}
+.likert th{
+  background:var(--gris-050);font-size:12px;font-weight:700;color:var(--gris);
+  text-transform:uppercase;letter-spacing:.4px;padding:12px 6px;text-align:center;
+  border-bottom:1px solid var(--gris-200);
+}
+.likert th:first-child{text-align:left;padding-left:16px;width:42%}
+.likert td{padding:13px 6px;text-align:center;border-bottom:1px solid var(--gris-200)}
+.likert tr:last-child td{border-bottom:none}
+.likert td:first-child{text-align:left;padding-left:16px;font-size:15px;line-height:1.4}
+.likert tr:hover td{background:var(--aqua-050)}
+.likert input{accent-color:var(--azul);width:18px;height:18px;cursor:pointer}
+/* likert móvil */
+.likert-mobile{display:none}
+.lm-item{border:1px solid var(--gris-200);border-radius:8px;padding:14px;margin-bottom:10px}
+.lm-item .lm-q{font-size:15px;font-weight:600;margin-bottom:11px}
+.lm-scale{display:flex;gap:5px}
+.lm-scale label{
+  flex:1;text-align:center;border:1px solid var(--gris-200);border-radius:6px;
+  padding:9px 2px;font-size:11px;cursor:pointer;color:var(--gris);line-height:1.25;
+}
+.lm-scale label.on{background:var(--azul);color:#fff;border-color:var(--azul);font-weight:700}
+.lm-scale input{display:none}
+
+/* ---------- NPS ---------- */
+.nps{display:flex;gap:5px}
+.nps label{
+  flex:1;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--gris-200);border-radius:7px;cursor:pointer;
+  font-weight:700;font-size:15px;transition:all .14s;color:var(--tinta);
+}
+.nps label:hover{border-color:var(--aqua);background:var(--aqua-050)}
+.nps label.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.nps input{display:none}
+.nps-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--gris)}
+
+/* ---------- Rank ---------- */
+.rank-list{display:flex;flex-direction:column;gap:8px}
+.rank-item{
+  display:flex;align-items:center;gap:13px;padding:12px 15px;
+  border:1px solid var(--gris-200);border-radius:8px;cursor:pointer;
+  transition:all .15s;font-size:15.5px;background:var(--blanco);
+}
+.rank-item:hover{border-color:var(--aqua)}
+.rank-item.on{border-color:var(--azul);background:var(--azul-100)}
+.rank-badge{
+  width:26px;height:26px;border-radius:50%;border:1px solid var(--gris-200);
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;
+  color:var(--gris);flex-shrink:0;background:var(--blanco);
+}
+.rank-item.on .rank-badge{background:var(--azul);color:#fff;border-color:var(--azul)}
+
+/* ---------- Texto libre ---------- */
+textarea{
+  width:100%;border:1px solid var(--gris-200);border-radius:8px;padding:13px 15px;
+  font-family:inherit;font-size:15.5px;color:var(--tinta);resize:vertical;min-height:92px;
+  line-height:1.55;
+}
+textarea:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px rgba(0,169,224,.12)}
+textarea::placeholder{color:#A8B0BA}
+
+/* ---------- Navegación ---------- */
+.nav{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  margin-top:38px;padding-top:24px;border-top:1px solid var(--gris-200);
+}
+.btn{
+  font-family:inherit;font-size:15.5px;font-weight:700;border-radius:26px;
+  padding:13px 34px;cursor:pointer;border:1px solid transparent;transition:all .16s;
+}
+.btn-primary{background:var(--azul);color:#fff}
+.btn-primary:hover{background:var(--azul-900)}
+.btn-ghost{background:transparent;color:var(--azul);border-color:var(--gris-200)}
+.btn-ghost:hover{border-color:var(--azul)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost.hidden{visibility:hidden}
+
+/* ---------- Alertas ---------- */
+.alert{
+  display:none;background:#FDF3F3;border:1px solid #F2D4D5;border-left:3px solid var(--error);
+  border-radius:6px;padding:12px 15px;font-size:14px;color:var(--error);margin-bottom:20px;
+}
+.alert.show{display:block}
+
+/* ---------- Pantallas finales ---------- */
+.final{display:none;text-align:center;padding:60px 24px}
+.final.show{display:block}
+.final .mark{
+  width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 22px;font-size:29px;color:#fff;font-weight:700;
+}
+.final.ok .mark{background:var(--ok)}
+.final.dq .mark{background:var(--aqua)}
+.final h2{font-size:24px;color:var(--azul);margin-bottom:10px;font-weight:700}
+.final p{font-size:16px;color:var(--gris);max-width:480px;margin:0 auto}
+
+/* ---------- Pie ---------- */
+footer{border-top:1px solid var(--gris-200);background:var(--gris-050)}
+footer .inner{max-width:840px;margin:0 auto;padding:22px 24px;font-size:12.5px;color:var(--gris);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:640px){
+  h1{font-size:24px}
+  main{padding:26px 18px 60px}
+  .hero .inner{padding:28px 18px 22px}
+  .progress-inner,.topbar .inner,footer .inner{padding-left:18px;padding-right:18px}
+  .likert{display:none}
+  .likert-mobile{display:block}
+  .nps label{font-size:13px;border-radius:5px}
+  .opts.row .opt{min-width:100%}
+  .btn{padding:13px 24px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <span class="logo">Bi<span class="dot"></span></span>
+    <span class="sep"></span>
+    <span class="unit">Bi Credit · Investigación de Mercado</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="inner">
+    <div class="eyebrow">Estudio de experiencia</div>
+    <h1>Queremos hacerte más fácil el día a día con tu tarjeta</h1>
+    <p class="lead">Son 4 minutos. Tus respuestas son anónimas y nos ayudan a mejorar cómo te acompañamos. No hay respuestas correctas ni incorrectas.</p>
+    <div class="meta">
+      <span><b>17</b> preguntas</span>
+      <span><b>~4</b> minutos</span>
+      <span><b>Anónima</b> y confidencial</span>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-inner">
+    <div class="progress-top">
+      <span class="step" id="stepLabel">Paso 1 de 5</span>
+      <span id="pctLabel">20%</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+</div>
+
+<main>
+<form id="form" onsubmit="return false">
+
+<!-- ============ PÁGINA 1 ============ -->
+<section class="page active" data-page="1">
+  <div class="section-head">
+    <h2>Sobre ti</h2>
+    <p>Un par de datos para entender mejor el contexto de nuestros clientes.</p>
+  </div>
+  <div class="alert" id="a1">Por favor responde las preguntas obligatorias para continuar.</div>
+
+  <div class="q" data-q="q1" data-req="1">
+    <label class="q-label"><span class="q-num">1.</span>¿Cuál es tu edad?<span class="req">*</span></label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q1" value="lt25"><span>Menos de 25 años</span></label>
+      <label class="opt"><input type="radio" name="q1" value="25-29"><span>25 a 29 años</span></label>
+      <label class="opt"><input type="radio" name="q1" value="30-35"><span>30 a 35 años</span></label>
+      <label class="opt"><input type="radio" name="q1" value="gt35"><span>Más de 35 años</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q2">
+    <label class="q-label"><span class="q-num">2.</span>¿Quién más depende económicamente de ti?</label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="q2" value="solo"><span>Solo yo</span></label>
+      <label class="opt"><input type="radio" name="q2" value="1-2"><span>1 a 2 personas</span></label>
+      <label class="opt"><input type="radio" name="q2" value="3+"><span>3 o más personas</span></label>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost hidden">Anterior</button>
+    <button type="button" class="btn btn-primary" onclick="next(1)">Continuar</button>
+  </div>
+</section>
+
+<!-- ============ PÁGINA 2 ============ -->
+<section class="page" data-page="2">
+  <div class="section-head">
+    <h2>Sobre tu día a día</h2>
+    <p>Estas preguntas nos ayudan a entender mejor el contexto de nuestros clientes.</p>
+  </div>
+  <div class="alert" id="a2">Por favor responde las preguntas obligatorias para continuar.</div>
+
+  <div class="q" data-q="q3">
+    <label class="q-label"><span class="q-num">3.</span>¿Cuáles de los siguientes tienes actualmente?</label>
+    <p class="q-help">Puedes marcar varias opciones.</p>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q3" value="vehiculo"><span>Vehículo propio</span></label>
+      <label class="opt"><input type="checkbox" name="q3" value="vivienda"><span>Casa o apartamento propio</span></label>
+      <label class="opt"><input type="checkbox" name="q3" value="seguro"><span>Seguro médico privado</span></label>
+      <label class="opt"><input type="checkbox" name="q3" value="streaming"><span>Servicio de streaming de pago</span></label>
+      <label class="opt"><input type="checkbox" name="q3" value="viajes"><span>Viajes al extranjero al menos una vez al año</span></label>
+      <label class="opt"><input type="checkbox" name="q3" value="educacion"><span>Colegio o universidad privada</span></label>
+      <label class="opt" data-exclusive="1"><input type="checkbox" name="q3" value="ninguna"><span>Ninguna de las anteriores</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q4">
+    <label class="q-label"><span class="q-num">4.</span>En un mes normal, ¿en qué usas más tu tarjeta Bi?</label>
+    <p class="q-help">Selecciona hasta 3 en orden de importancia.</p>
+    <div class="rank-list" id="rank4">
+      <div class="rank-item" data-v="super"><span class="rank-badge">–</span><span>Supermercado y despensa</span></div>
+      <div class="rank-item" data-v="combustible"><span class="rank-badge">–</span><span>Combustible y transporte</span></div>
+      <div class="rank-item" data-v="restaurantes"><span class="rank-badge">–</span><span>Restaurantes y entretenimiento</span></div>
+      <div class="rank-item" data-v="online"><span class="rank-badge">–</span><span>Compras en línea</span></div>
+      <div class="rank-item" data-v="salud"><span class="rank-badge">–</span><span>Salud y farmacia</span></div>
+      <div class="rank-item" data-v="educacion"><span class="rank-badge">–</span><span>Educación</span></div>
+      <div class="rank-item" data-v="viajes"><span class="rank-badge">–</span><span>Viajes</span></div>
+      <div class="rank-item" data-v="imprevistos"><span class="rank-badge">–</span><span>Emergencias o imprevistos</span></div>
+    </div>
+  </div>
+
+  <div class="q" data-q="q5">
+    <label class="q-label"><span class="q-num">5.</span>¿Qué tan seguido tu tarjeta cubre gastos que tu efectivo no alcanza a cubrir ese mes?</label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="q5" value="nunca"><span>Nunca</span></label>
+      <label class="opt"><input type="radio" name="q5" value="rara"><span>Rara vez</span></label>
+      <label class="opt"><input type="radio" name="q5" value="algunos"><span>Algunos meses</span></label>
+      <label class="opt"><input type="radio" name="q5" value="casi"><span>Casi todos los meses</span></label>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost" onclick="prev(2)">Anterior</button>
+    <button type="button" class="btn btn-primary" onclick="next(2)">Continuar</button>
+  </div>
+</section>
+
+<!-- ============ PÁGINA 3 ============ -->
+<section class="page" data-page="3">
+  <div class="section-head">
+    <h2>Cómo pagas tu tarjeta</h2>
+    <p>Queremos conocer tu forma de organizarte mes a mes.</p>
+  </div>
+  <div class="alert" id="a3">Por favor responde las preguntas obligatorias para continuar.</div>
+
+  <div class="q" data-q="q6">
+    <label class="q-label"><span class="q-num">6.</span>¿Cómo pagas normalmente tu tarjeta?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q6" value="app"><span>App Bi en Línea</span></label>
+      <label class="opt"><input type="radio" name="q6" value="debito"><span>Débito automático</span></label>
+      <label class="opt"><input type="radio" name="q6" value="agencia"><span>Agencia o ventanilla</span></label>
+      <label class="opt"><input type="radio" name="q6" value="transferencia"><span>Transferencia desde otro banco</span></label>
+      <label class="opt"><input type="radio" name="q6" value="cajero"><span>Cajero</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q7" data-req="1">
+    <label class="q-label"><span class="q-num">7.</span>¿Tienes activado el débito automático?<span class="req">*</span></label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="q7" value="si"><span>Sí</span></label>
+      <label class="opt"><input type="radio" name="q7" value="no"><span>No</span></label>
+      <label class="opt"><input type="radio" name="q7" value="nose"><span>No sé</span></label>
+    </div>
+  </div>
+
+  <!-- Q7b — condicional -->
+  <div class="q" data-q="q7b" id="q7b" style="display:none">
+    <label class="q-label"><span class="q-num">7b.</span>¿Qué te ha impedido activarlo?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q7b" value="prefiero"><span>Prefiero decidir mes a mes cuánto pagar</span></label>
+      <label class="opt"><input type="radio" name="q7b" value="nosecomo"><span>No sé cómo activarlo</span></label>
+      <label class="opt"><input type="radio" name="q7b" value="monto"><span>Me preocupa que descuenten un monto que no esperaba</span></label>
+      <label class="opt"><input type="radio" name="q7b" value="saldo"><span>Mi saldo en cuenta varía mucho</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q8">
+    <label class="q-label"><span class="q-num">8.</span>Tu fecha de pago, ¿cómo cae respecto a cuando recibes tus ingresos?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q8" value="despues"><span>Justo después de que recibo mi ingreso</span></label>
+      <label class="opt"><input type="radio" name="q8" value="antes"><span>Varios días antes de recibir mi ingreso</span></label>
+      <label class="opt"><input type="radio" name="q8" value="nose"><span>No estoy seguro de cuándo es mi fecha de pago</span></label>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost" onclick="prev(3)">Anterior</button>
+    <button type="button" class="btn btn-primary" onclick="next(3)">Continuar</button>
+  </div>
+</section>
+
+<!-- ============ PÁGINA 4 ============ -->
+<section class="page" data-page="4">
+  <div class="section-head">
+    <h2>Cuando un pago no sale en la fecha prevista</h2>
+    <p>Puede ser por muchas razones. ¿Qué tanto influye cada una en tu caso?</p>
+  </div>
+  <div class="alert" id="a4">Por favor responde todas las filas para continuar.</div>
+
+  <div class="q" data-q="q9" data-req="1">
+    <label class="q-label"><span class="q-num">9.</span>¿Qué tanto influye cada situación?<span class="req">*</span></label>
+
+    <!-- escritorio -->
+    <div class="likert">
+      <table id="likertTable">
+        <thead>
+          <tr><th>Situación</th><th>Nada</th><th>Poco</th><th>Algo</th><th>Bastante</th><th>Mucho</th></tr>
+        </thead>
+        <tbody id="likertBody"></tbody>
+      </table>
+    </div>
+    <!-- móvil -->
+    <div class="likert-mobile" id="likertMobile"></div>
+  </div>
+
+  <div class="q" data-q="q10" id="q10wrap" style="display:none">
+    <label class="q-label"><span class="q-num">10.</span>De todas, ¿cuál es la razón <b>principal</b>?</label>
+    <p class="q-help">Mostramos solo las que marcaste como Bastante o Mucho.</p>
+    <div class="opts" id="q10opts"></div>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost" onclick="prev(4)">Anterior</button>
+    <button type="button" class="btn btn-primary" onclick="next(4)">Continuar</button>
+  </div>
+</section>
+
+<!-- ============ PÁGINA 5 ============ -->
+<section class="page" data-page="5">
+  <div class="section-head">
+    <h2>Recordatorios y expectativas</h2>
+    <p>Lo último: cómo te avisamos y qué te haría más fácil pagar a tiempo.</p>
+  </div>
+  <div class="alert" id="a5">Por favor responde las preguntas obligatorias para continuar.</div>
+
+  <div class="q" data-q="q11">
+    <label class="q-label"><span class="q-num">11.</span>¿Recibes recordatorio antes de tu fecha de pago?</label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q11" value="util"><span>Sí, y me es útil</span></label>
+      <label class="opt"><input type="radio" name="q11" value="tarde"><span>Sí, pero llega tarde o no lo veo</span></label>
+      <label class="opt"><input type="radio" name="q11" value="no"><span>No recibo ninguno</span></label>
+      <label class="opt"><input type="radio" name="q11" value="nose"><span>No estoy seguro</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q12" data-max="2">
+    <label class="q-label"><span class="q-num">12.</span>¿Por dónde preferirías recibirlo?</label>
+    <p class="q-help">Elige hasta 2 opciones.</p>
+    <div class="opts row">
+      <label class="opt"><input type="checkbox" name="q12" value="whatsapp"><span>WhatsApp</span></label>
+      <label class="opt"><input type="checkbox" name="q12" value="app"><span>Notificación App Bi</span></label>
+      <label class="opt"><input type="checkbox" name="q12" value="sms"><span>SMS</span></label>
+      <label class="opt"><input type="checkbox" name="q12" value="correo"><span>Correo</span></label>
+      <label class="opt"><input type="checkbox" name="q12" value="llamada"><span>Llamada</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q13">
+    <label class="q-label"><span class="q-num">13.</span>¿Con cuánta anticipación?</label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="q13" value="mismo"><span>Mismo día</span></label>
+      <label class="opt"><input type="radio" name="q13" value="1-2"><span>1 a 2 días antes</span></label>
+      <label class="opt"><input type="radio" name="q13" value="3-5"><span>3 a 5 días antes</span></label>
+      <label class="opt"><input type="radio" name="q13" value="semana"><span>Una semana antes</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q14" data-req="1">
+    <label class="q-label"><span class="q-num">14.</span>¿Qué tan de acuerdo estás con esta frase?<span class="req">*</span></label>
+    <p class="q-help">“Pagar mi tarjeta a tiempo es fácil con lo que Bi me ofrece hoy.”</p>
+    <div class="opts row" id="q14opts">
+      <label class="opt"><input type="radio" name="q14" value="1"><span>Muy en desacuerdo</span></label>
+      <label class="opt"><input type="radio" name="q14" value="2"><span>En desacuerdo</span></label>
+      <label class="opt"><input type="radio" name="q14" value="3"><span>Neutral</span></label>
+      <label class="opt"><input type="radio" name="q14" value="4"><span>De acuerdo</span></label>
+      <label class="opt"><input type="radio" name="q14" value="5"><span>Muy de acuerdo</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q15" data-max="2">
+    <label class="q-label"><span class="q-num">15.</span>¿Qué te ayudaría más a pagar siempre a tiempo?</label>
+    <p class="q-help">Elige hasta 2 opciones.</p>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q15" value="recordatorios"><span>Recordatorios más claros</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="fecha"><span>Poder elegir mi fecha de pago</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="debito"><span>Activar débito automático fácilmente</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="claridad"><span>Ver monto y fecha más claros en la app</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="beneficios"><span>Beneficios por pagar a tiempo</span></label>
+      <label class="opt"><input type="checkbox" name="q15" value="flexible"><span>Opciones flexibles si un mes se complica</span></label>
+    </div>
+  </div>
+
+  <div class="q" data-q="q16" data-req="1">
+    <label class="q-label"><span class="q-num">16.</span>Del 0 al 10, ¿qué tan probable es que recomiendes Bi a un familiar o amigo?<span class="req">*</span></label>
+    <div class="nps" id="nps"></div>
+    <div class="nps-ends"><span>Nada probable</span><span>Muy probable</span></div>
+  </div>
+
+  <div class="q" data-q="q16b" id="q16b" style="display:none">
+    <label class="q-label"><span class="q-num">16b.</span>¿Qué tendría que cambiar para mejorar tu experiencia?</label>
+    <textarea name="q16b" placeholder="Tu respuesta nos ayuda a priorizar."></textarea>
+  </div>
+
+  <div class="q" data-q="q17">
+    <label class="q-label"><span class="q-num">17.</span>Si Bi pudiera cambiar una sola cosa para hacerte más fácil pagar, ¿cuál sería?</label>
+    <textarea name="q17" placeholder="Opcional."></textarea>
+  </div>
+
+  <div class="nav">
+    <button type="button" class="btn btn-ghost" onclick="prev(5)">Anterior</button>
+    <button type="button" class="btn btn-primary" onclick="submitSurvey()">Enviar respuestas</button>
+  </div>
+</section>
+
+</form>
+
+<!-- ===== Pantallas finales ===== -->
+<div class="final ok" id="finalOk">
+  <div class="mark">✓</div>
+  <h2>¡Gracias por tu tiempo!</h2>
+  <p>Tus respuestas nos ayudan a hacer más fácil tu experiencia de pago con Bi.</p>
+</div>
+
+<div class="final dq" id="finalDq">
+  <div class="mark">✓</div>
+  <h2>Gracias por tu interés</h2>
+  <p>En este momento el estudio está dirigido a un grupo específico de clientes. ¡Apreciamos mucho tu tiempo!</p>
+</div>
+
+</main>
+
+<footer>
+  <div class="inner">
+    <span>Banco Industrial · Bi Credit</span>
+    <span>Tus respuestas son anónimas y confidenciales.</span>
+  </div>
+</footer>
+
+<script>
+/* ====== CONFIG ====== */
+const DRIVERS = [
+  {id:'a', txt:'Se me pasó la fecha'},
+  {id:'b', txt:'No me llegó un recordatorio a tiempo'},
+  {id:'c', txt:'El canal de pago falló o fue lento'},
+  {id:'d', txt:'No tenía claro el monto exacto a pagar'},
+  {id:'e', txt:'Ese mes preferí cubrir otro gasto primero'},
+  {id:'f', txt:'Un gasto imprevisto me descuadró el mes'}
+];
+const SCALE = ['Nada','Poco','Algo','Bastante','Mucho'];
+let current = 1;
+const TOTAL_PAGES = 5;
+
+/* ====== L7: Randomize rows de Q9 ====== */
+const rows = DRIVERS.slice().sort(()=>Math.random()-0.5);
+
+function buildLikert(){
+  const tb = document.getElementById('likertBody');
+  const mob = document.getElementById('likertMobile');
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    let html = '<td>'+r.txt+'</td>';
+    for(let v=1;v<=5;v++){
+      html += '<td><input type="radio" name="q9_'+r.id+'" value="'+v+'"></td>';
+    }
+    tr.innerHTML = html;
+    tb.appendChild(tr);
+
+    const d = document.createElement('div');
+    d.className='lm-item';
+    let m = '<div class="lm-q">'+r.txt+'</div><div class="lm-scale">';
+    for(let v=1;v<=5;v++){
+      m += '<label data-n="q9_'+r.id+'"><input type="radio" name="q9m_'+r.id+'" value="'+v+'">'+SCALE[v-1]+'</label>';
+    }
+    m += '</div>';
+    d.innerHTML = m;
+    mob.appendChild(d);
+  });
+}
+buildLikert();
+
+/* ====== NPS 0-10 ====== */
+(function(){
+  const n = document.getElementById('nps');
+  for(let i=0;i<=10;i++){
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="radio" name="q16" value="'+i+'">'+i;
+    n.appendChild(l);
+  }
+})();
+
+/* ====== Estados visuales ====== */
+document.addEventListener('change', e=>{
+  const el = e.target;
+  if(el.type==='radio'){
+    document.querySelectorAll('input[name="'+el.name+'"]').forEach(r=>{
+      const box = r.closest('.opt,.nps label,.lm-scale label');
+      if(box) box.classList.remove('on');
+    });
+    const box = el.closest('.opt,.nps label,.lm-scale label');
+    if(box) box.classList.add('on');
+
+    /* sincroniza likert móvil <-> escritorio */
+    if(el.name.startsWith('q9m_')){
+      const id = el.name.replace('q9m_','');
+      const d = document.querySelector('input[name="q9_'+id+'"][value="'+el.value+'"]');
+      if(d) d.checked = true;
+    }
+    if(el.name.startsWith('q9_')){
+      const id = el.name.replace('q9_','');
+      const m = document.querySelector('input[name="q9m_'+id+'"][value="'+el.value+'"]');
+      if(m){ m.checked = true;
+        document.querySelectorAll('input[name="q9m_'+id+'"]').forEach(r=>r.closest('label').classList.remove('on'));
+        m.closest('label').classList.add('on');
+      }
+    }
+
+    /* L3: Skip logic Q7 -> Q7b */
+    if(el.name==='q7'){
+      const show = (el.value==='no' || el.value==='nose');
+      const q7b = document.getElementById('q7b');
+      q7b.style.display = show ? 'block' : 'none';
+      if(!show) q7b.querySelectorAll('input').forEach(i=>{i.checked=false;i.closest('.opt').classList.remove('on');});
+    }
+
+    /* L6: Skip NPS -> Q16b para detractores */
+    if(el.name==='q16'){
+      const v = parseInt(el.value,10);
+      const q16b = document.getElementById('q16b');
+      const show = v<=6;
+      q16b.style.display = show ? 'block' : 'none';
+      if(!show) q16b.querySelector('textarea').value='';
+    }
+    updateProgress();
+  }
+
+  if(el.type==='checkbox'){
+    const box = el.closest('.opt');
+    if(box) box.classList.toggle('on', el.checked);
+
+    /* L2: Exclusive option en Q3 */
+    if(el.name==='q3'){
+      const isExcl = el.closest('.opt').dataset.exclusive==='1';
+      if(isExcl && el.checked){
+        document.querySelectorAll('input[name="q3"]').forEach(c=>{
+          if(c!==el){ c.checked=false; c.closest('.opt').classList.remove('on'); }
+        });
+      } else if(el.checked){
+        const ex = document.querySelector('.opt[data-exclusive="1"] input');
+        if(ex){ ex.checked=false; ex.closest('.opt').classList.remove('on'); }
+      }
+    }
+
+    /* L5: Validation max 2 en Q12 y Q15 */
+    const q = el.closest('.q');
+    const max = q && q.dataset.max ? parseInt(q.dataset.max,10) : null;
+    if(max){
+      const checked = q.querySelectorAll('input:checked').length;
+      q.querySelectorAll('input[type=checkbox]').forEach(c=>{
+        const lock = (checked>=max && !c.checked);
+        c.disabled = lock;
+        c.closest('.opt').classList.toggle('disabled', lock);
+      });
+    }
+    updateProgress();
+  }
+});
+
+/* ====== L4: Piping Q9 (Top-2) -> Q10 ====== */
+function buildQ10(){
+  const top = rows.filter(r=>{
+    const s = document.querySelector('input[name="q9_'+r.id+'"]:checked');
+    return s && parseInt(s.value,10)>=4;
+  });
+  const wrap = document.getElementById('q10wrap');
+  const opts = document.getElementById('q10opts');
+  if(top.length===0){ wrap.style.display='none'; opts.innerHTML=''; return; }
+  const prev = document.querySelector('input[name="q10"]:checked');
+  const prevVal = prev ? prev.value : null;
+  opts.innerHTML='';
+  top.forEach(r=>{
+    const l = document.createElement('label');
+    l.className='opt';
+    l.innerHTML = '<input type="radio" name="q10" value="'+r.id+'"><span>'+r.txt+'</span>';
+    opts.appendChild(l);
+  });
+  if(prevVal){
+    const re = opts.querySelector('input[value="'+prevVal+'"]');
+    if(re){ re.checked=true; re.closest('.opt').classList.add('on'); }
+  }
+  wrap.style.display='block';
+}
+
+/* ====== Rank Q4 (máx 3) ====== */
+(function(){
+  const list = document.getElementById('rank4');
+  let order = [];
+  list.addEventListener('click', e=>{
+    const item = e.target.closest('.rank-item');
+    if(!item) return;
+    const v = item.dataset.v;
+    const i = order.indexOf(v);
+    if(i>=0) order.splice(i,1);
+    else { if(order.length>=3) return; order.push(v); }
+    list.querySelectorAll('.rank-item').forEach(it=>{
+      const p = order.indexOf(it.dataset.v);
+      it.classList.toggle('on', p>=0);
+      it.querySelector('.rank-badge').textContent = p>=0 ? (p+1) : '–';
+    });
+    updateProgress();
+  });
+})();
+
+/* ====== Validación + navegación ====== */
+function validatePage(n){
+  const page = document.querySelector('.page[data-page="'+n+'"]');
+  let ok = true;
+  page.querySelectorAll('.q[data-req="1"]').forEach(q=>{
+    if(q.dataset.q==='q9'){
+      const done = rows.every(r=>document.querySelector('input[name="q9_'+r.id+'"]:checked'));
+      if(!done) ok=false;
+    } else {
+      if(q.style.display!=='none' && !q.querySelector('input:checked')) ok=false;
+    }
+  });
+  return ok;
+}
+
+function next(n){
+  const alertBox = document.getElementById('a'+n);
+  if(!validatePage(n)){
+    if(alertBox) alertBox.classList.add('show');
+    return;
+  }
+  if(alertBox) alertBox.classList.remove('show');
+
+  /* L1: Disqualify logic en Q1 */
+  if(n===1){
+    const age = document.querySelector('input[name="q1"]:checked');
+    if(age && (age.value==='lt25' || age.value==='gt35')){
+      disqualify();
+      return;
+    }
+  }
+  /* Construye Q10 al salir de la página 4 no — se construye al entrar */
+  goTo(n+1);
+  if(n+1===4){ /* nada */ }
+}
+
+function prev(n){ goTo(n-1); }
+
+function goTo(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page = document.querySelector('.page[data-page="'+n+'"]');
+  page.classList.add('active');
+  current = n;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* rebuild Q10 cuando el usuario responde el likert */
+document.addEventListener('change', e=>{
+  if(e.target.name && e.target.name.startsWith('q9')) buildQ10();
+});
+
+function updateProgress(){
+  const pct = Math.round(current/TOTAL_PAGES*100);
+  document.getElementById('fill').style.width = pct+'%';
+  document.getElementById('stepLabel').textContent = 'Paso '+current+' de '+TOTAL_PAGES;
+  document.getElementById('pctLabel').textContent = pct+'%';
+}
+
+function disqualify(){
+  document.getElementById('form').style.display='none';
+  document.getElementById('progressWrap').style.display='none';
+  document.getElementById('finalDq').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitSurvey(){
+  if(!validatePage(5)){
+    document.getElementById('a5').classList.add('show');
+    return;
+  }
+  document.getElementById('form').style.display='none';
+  document.getElementById('progressWrap').style.display='none';
+  document.getElementById('finalOk').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+updateProgress();
+</script>
+</body>
+</html>
